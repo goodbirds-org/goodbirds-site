@@ -18,7 +18,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_623869c3764db2d80a929c3ba71542ea {
+                #map_f112fa67ec6df08155c4577711fc0ee4 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -262,6 +262,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-locatecontrol/0.66.2/L.Control.Locate.min.css"/>
     <script src="https://cdn.jsdelivr.net/gh/ardhi/Leaflet.MousePosition/src/L.Control.MousePosition.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ardhi/Leaflet.MousePosition/src/L.Control.MousePosition.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/leaflet.markercluster.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/MarkerCluster.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/MarkerCluster.Default.css"/>
 </head>
 <body>
     
@@ -309,7 +312,7 @@
         <div>
           <h3 class="gb-info-title">Magee Marsh, OH & Vicinity</h3>
           <div class="gb-info-meta">eBird Notable · 15 km radius · last 2 day(s)</div>
-          <div class="gb-info-row"><span>Built: Dec 06, 2026 03:36 AM EST</span></div>
+          <div class="gb-info-row"><span>Built: Dec 06, 2026 05:48 PM EST</span></div>
         </div>
       </div>
     </div>
@@ -326,16 +329,9 @@
     </script>
     
     
-    <div style="
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(255,255,255,0.95); padding: 10px 14px; border: 1px solid #999;
-      border-radius: 6px; z-index: 1500; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
-    ">No current notable birds for the selected window.</div>
-    
-    
     <script>
     (function(){
-      var speciesSet = new Set([]);
+      var speciesSet = new Set(["Ross's Goose"]);
       function clearSpecies(){
         var root = document.querySelector('.leaflet-control-layers-overlays');
         if (!root) return;
@@ -360,14 +356,63 @@
       });
       function addWhenReady(){
         if(!document.querySelector('.leaflet-control-layers')) return setTimeout(addWhenReady,150);
-        (new ClearCtl({position:'topright'})).addTo(map_623869c3764db2d80a929c3ba71542ea);
+        (new ClearCtl({position:'topright'})).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
       }
       addWhenReady();
     })();
     </script>
     
     
-            <div class="folium-map" id="map_623869c3764db2d80a929c3ba71542ea" ></div>
+    <script>
+    (function(){
+      var colorMap = {"Ross's Goose": '#c32a22'};
+
+      function decorate(){
+        var ctl = document.querySelector('.leaflet-control-layers');
+        var root = document.querySelector('.leaflet-control-layers-overlays');
+        if(!ctl || !root) return false;
+
+        if(!ctl.querySelector('.gb-layers-head')){
+          var head = document.createElement('div');
+          head.className='gb-layers-head';
+          var title = document.createElement('div'); title.textContent='Species Layers';
+          var btn = document.createElement('button'); btn.className='gb-layer-toggle'; btn.type='button';
+          btn.setAttribute('aria-expanded','true'); btn.textContent='Collapse';
+          btn.addEventListener('click', function(){
+            if(root.style.display==='none'){ root.style.display=''; btn.textContent='Collapse'; btn.setAttribute('aria-expanded','true'); }
+            else { root.style.display='none'; btn.textContent='Expand'; btn.setAttribute('aria-expanded','false'); }
+          });
+          head.appendChild(title); head.appendChild(btn);
+          var form = ctl.querySelector('form') || ctl;
+          form.insertBefore(head, form.firstChild);
+        }
+
+        var labels = root.querySelectorAll('label');
+        labels.forEach(function(label){
+          if(label.querySelector('.gb-swatch')) return;
+          var txt = label.textContent.trim();
+          var color = colorMap[txt];
+          if(!color) return;
+          var input = label.querySelector('input[type=checkbox]');
+          if(!input) return;
+          var sw = document.createElement('span');
+          sw.className='gb-swatch';
+          sw.style.display='inline-block';
+          sw.style.width='12px'; sw.style.height='12px';
+          sw.style.border='1px solid #222'; sw.style.margin='0 6px 0 6px';
+          sw.style.background=color;
+          input.insertAdjacentElement('afterend', sw);
+        });
+        return true;
+      }
+
+      function whenReady(){ if(!decorate()) setTimeout(whenReady,200); }
+      whenReady();
+    })();
+    </script>
+    
+    
+            <div class="folium-map" id="map_f112fa67ec6df08155c4577711fc0ee4" ></div>
         
 
 <!-- Google tag (gtag.js) -->
@@ -383,8 +428,8 @@
 <script>
     
     
-            var map_623869c3764db2d80a929c3ba71542ea = L.map(
-                "map_623869c3764db2d80a929c3ba71542ea",
+            var map_f112fa67ec6df08155c4577711fc0ee4 = L.map(
+                "map_f112fa67ec6df08155c4577711fc0ee4",
                 {
                     center: [41.612529, -83.189286],
                     crs: L.CRS.EPSG3857,
@@ -396,13 +441,13 @@
 
                 }
             );
-            L.control.scale().addTo(map_623869c3764db2d80a929c3ba71542ea);
+            L.control.scale().addTo(map_f112fa67ec6df08155c4577711fc0ee4);
 
             
 
         
     
-            var tile_layer_323fa67d0ead910cbdbf84cb9764f44b = L.tileLayer(
+            var tile_layer_9f74c6cb50d5609c0ed1405ea871c34b = L.tileLayer(
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
@@ -419,16 +464,16 @@
             );
         
     
-            tile_layer_323fa67d0ead910cbdbf84cb9764f44b.addTo(map_623869c3764db2d80a929c3ba71542ea);
+            tile_layer_9f74c6cb50d5609c0ed1405ea871c34b.addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var circle_marker_f0c1c3805395a93561c44e2799561a92 = L.circleMarker(
+            var circle_marker_b0ea5051eeb38195d629792d5c02a464 = L.circleMarker(
                 [41.612529, -83.189286],
                 {"bubblingMouseEvents": true, "color": "#2c7fb8", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2c7fb8", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            circle_marker_f0c1c3805395a93561c44e2799561a92.bindTooltip(
+            circle_marker_b0ea5051eeb38195d629792d5c02a464.bindTooltip(
                 `<div>
                      Center
                  </div>`,
@@ -438,27 +483,27 @@
             );
         
     
-            var circle_38a2c69e58ea1d06f4786931e0c217ac = L.circle(
+            var circle_a9e1df68e0d6c5cc17ce8acb1975b8d3 = L.circle(
                 [41.612529, -83.189286],
                 {"bubblingMouseEvents": true, "color": "#666666", "dashArray": "6,8", "dashOffset": null, "fill": false, "fillColor": "#666666", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 5000.0, "stroke": true, "weight": 2}
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var marker_77a2ed8ecd8edd38ff30a9cf04d17242 = L.marker(
+            var marker_2ea9a3b2f935552a0ae95a94bd0f3ec4 = L.marker(
                 [41.657574045045045, -83.189286],
                 {
 }
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var div_icon_196c6efb4b9e90ca41692bc901638333 = L.divIcon({
+            var div_icon_7f03813a0a9a25a5a80c7cab649f90b1 = L.divIcon({
   "html": "\u003cdiv style=\u0027font-size:12px; color:#666666;\u0027\u003e5 km\u003c/div\u003e",
   "className": "empty",
 });
         
     
                 {
-                    const element = marker_77a2ed8ecd8edd38ff30a9cf04d17242.getElement();
+                    const element = marker_2ea9a3b2f935552a0ae95a94bd0f3ec4.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -466,30 +511,30 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_77a2ed8ecd8edd38ff30a9cf04d17242.setIcon(div_icon_196c6efb4b9e90ca41692bc901638333);
+                marker_2ea9a3b2f935552a0ae95a94bd0f3ec4.setIcon(div_icon_7f03813a0a9a25a5a80c7cab649f90b1);
             
     
-            var circle_b433fc70efe53d0f7ad949f24b997296 = L.circle(
+            var circle_9cf3325117ad68803d8c2dc2b7a5f0db = L.circle(
                 [41.612529, -83.189286],
                 {"bubblingMouseEvents": true, "color": "#555555", "dashArray": "6,8", "dashOffset": null, "fill": false, "fillColor": "#555555", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 10000.0, "stroke": true, "weight": 2}
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var marker_b81c135c78350f1b290cc64cc089591a = L.marker(
+            var marker_db050ed69f143b3f2bd8aa7998719f29 = L.marker(
                 [41.702619090090096, -83.189286],
                 {
 }
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var div_icon_f436e0f809825d74b1ca8312fe07621f = L.divIcon({
+            var div_icon_0d9eee8b796c45fbb2d8ac4a8c652d58 = L.divIcon({
   "html": "\u003cdiv style=\u0027font-size:12px; color:#555555;\u0027\u003e10 km\u003c/div\u003e",
   "className": "empty",
 });
         
     
                 {
-                    const element = marker_b81c135c78350f1b290cc64cc089591a.getElement();
+                    const element = marker_db050ed69f143b3f2bd8aa7998719f29.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -497,30 +542,30 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_b81c135c78350f1b290cc64cc089591a.setIcon(div_icon_f436e0f809825d74b1ca8312fe07621f);
+                marker_db050ed69f143b3f2bd8aa7998719f29.setIcon(div_icon_0d9eee8b796c45fbb2d8ac4a8c652d58);
             
     
-            var circle_d52449292dac0ce7f7e843b68c02fec1 = L.circle(
+            var circle_418517fcaeb20b4592450d54882283d1 = L.circle(
                 [41.612529, -83.189286],
                 {"bubblingMouseEvents": true, "color": "#08519c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#08519c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 15000.0, "stroke": true, "weight": 3}
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var marker_217fc8d0a6bbf84f9cfb76bf6f4849d5 = L.marker(
+            var marker_4e84f68212f04522f87af47a315ee402 = L.marker(
                 [41.74766413513514, -83.189286],
                 {
 }
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var div_icon_b23760359adc41c6bea8e9b452595624 = L.divIcon({
+            var div_icon_9d75cbc6c8b4bcd5f03a94ec807efeaf = L.divIcon({
   "html": "\u003cdiv style=\u0027font-size:12px; color:#08519c; font-weight:bold;\u0027\u003e15 km\u003c/div\u003e",
   "className": "empty",
 });
         
     
                 {
-                    const element = marker_217fc8d0a6bbf84f9cfb76bf6f4849d5.getElement();
+                    const element = marker_4e84f68212f04522f87af47a315ee402.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -528,7 +573,7 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_217fc8d0a6bbf84f9cfb76bf6f4849d5.setIcon(div_icon_b23760359adc41c6bea8e9b452595624);
+                marker_4e84f68212f04522f87af47a315ee402.setIcon(div_icon_9d75cbc6c8b4bcd5f03a94ec807efeaf);
             
     
             L.control.fullscreen(
@@ -538,16 +583,16 @@
   "titleCancel": "Exit Full Screen",
   "forceSeparateButton": false,
 }
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
         
     
-            var locate_control_b1cba22a0e7d722a9f1bbce74281e3ea = L.control.locate(
+            var locate_control_df51a9f0eb4fa266b06c2815a3a26b41 = L.control.locate(
                 {"keepCurrentZoomLevel": false}
-            ).addTo(map_623869c3764db2d80a929c3ba71542ea);
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
             
         
     
-            var mouse_position_b14ad71db532b4e8ddf99692695bebfc = new L.Control.MousePosition(
+            var mouse_position_1eced933f6b228da18d06ed1a97b243b = new L.Control.MousePosition(
                 {
   "position": "bottomright",
   "separator": " , ",
@@ -557,11 +602,211 @@
   "prefix": "Lat, Lon:",
 }
             );
-            mouse_position_b14ad71db532b4e8ddf99692695bebfc.options["latFormatter"] =
+            mouse_position_1eced933f6b228da18d06ed1a97b243b.options["latFormatter"] =
                 undefined;
-            mouse_position_b14ad71db532b4e8ddf99692695bebfc.options["lngFormatter"] =
+            mouse_position_1eced933f6b228da18d06ed1a97b243b.options["lngFormatter"] =
                 undefined;
-            map_623869c3764db2d80a929c3ba71542ea.addControl(mouse_position_b14ad71db532b4e8ddf99692695bebfc);
+            map_f112fa67ec6df08155c4577711fc0ee4.addControl(mouse_position_1eced933f6b228da18d06ed1a97b243b);
+        
+    
+            var feature_group_0aacbdf5c0374b8e84bd8ff2dceedd78 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var marker_cluster_a0f1a7284936e7cbbefc48de1cd8802c = L.markerClusterGroup(
+                {
+}
+            );
+        
+    
+            var marker_3749a4af60ee54ad781b2512a4866972 = L.marker(
+                [41.636468, -83.260455],
+                {
+}
+            ).addTo(marker_cluster_a0f1a7284936e7cbbefc48de1cd8802c);
+        
+    
+            var div_icon_9cf9192f7b706c67f5c780891460e349 = L.divIcon({
+  "html": "\u003cdiv style=\u0027width:14px;height:14px;border-radius:50%;background:#c32a22;border:1.5px solid #222;\u0027\u003e\u003c/div\u003e",
+  "iconSize": [14, 14],
+  "iconAnchor": [7, 7],
+  "className": "empty",
+});
+        
+    
+        var popup_d556b8b33fc6ad79858e65ffdde74430 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_2191b038a3618547ef203f5b4edeadb7 = $(`<div id="html_2191b038a3618547ef203f5b4edeadb7" style="width: 100.0%; height: 100.0%;"><div style='font-size:13px;'><div><b>Ross's Goose</b></div><div><b>Location:</b> 12800 Jerusalem Rd, Martin US-OH 41.63647, -83.26046</div><div style='margin-top:6px; font-weight:600;'>Checklists:</div><ul style='margin:6px 0 0 16px; padding:0;'><li><a href='https://ebird.org/checklist/S415559643' target='_blank' rel='noopener'>Checklist</a> – 2026-12-06 14:23 (1)</li></ul></div></div>`)[0];
+                popup_d556b8b33fc6ad79858e65ffdde74430.setContent(html_2191b038a3618547ef203f5b4edeadb7);
+            
+        
+
+        marker_3749a4af60ee54ad781b2512a4866972.bindPopup(popup_d556b8b33fc6ad79858e65ffdde74430)
+        ;
+
+        
+    
+    
+            marker_3749a4af60ee54ad781b2512a4866972.bindTooltip(
+                `<div>
+                     Ross's Goose
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_3749a4af60ee54ad781b2512a4866972.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_3749a4af60ee54ad781b2512a4866972.setIcon(div_icon_9cf9192f7b706c67f5c780891460e349);
+            
+    
+            var marker_416f78a2db9cb2dd0dd4f9b2c34d634f = L.marker(
+                [41.6406477, -83.2512563],
+                {
+}
+            ).addTo(marker_cluster_a0f1a7284936e7cbbefc48de1cd8802c);
+        
+    
+            var div_icon_5a99620a8a1fcf7672e385846913bf7f = L.divIcon({
+  "html": "\u003cdiv style=\u0027width:14px;height:14px;border-radius:50%;background:#c32a22;border:1.5px solid #222;\u0027\u003e\u003c/div\u003e",
+  "iconSize": [14, 14],
+  "iconAnchor": [7, 7],
+  "className": "empty",
+});
+        
+    
+        var popup_9b7d045245211cb3c140a8f9501b6d98 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_91045368b49e7821257cf376d60e5ee7 = $(`<div id="html_91045368b49e7821257cf376d60e5ee7" style="width: 100.0%; height: 100.0%;"><div style='font-size:13px;'><div><b>Ross's Goose</b></div><div><b>Location:</b> Metzger Marsh--Bono Rd. Entrance</div><div style='margin-top:6px; font-weight:600;'>Checklists:</div><ul style='margin:6px 0 0 16px; padding:0;'><li><a href='https://ebird.org/checklist/S415565878' target='_blank' rel='noopener'>Checklist</a> – 2026-12-06 14:00 (1)</li><li><a href='https://ebird.org/checklist/S415550661' target='_blank' rel='noopener'>Checklist</a> – 2026-12-06 14:00 (1)</li><li><a href='https://ebird.org/checklist/S415568946' target='_blank' rel='noopener'>Checklist</a> – 2026-12-06 14:00 (1)</li></ul></div></div>`)[0];
+                popup_9b7d045245211cb3c140a8f9501b6d98.setContent(html_91045368b49e7821257cf376d60e5ee7);
+            
+        
+
+        marker_416f78a2db9cb2dd0dd4f9b2c34d634f.bindPopup(popup_9b7d045245211cb3c140a8f9501b6d98)
+        ;
+
+        
+    
+    
+            marker_416f78a2db9cb2dd0dd4f9b2c34d634f.bindTooltip(
+                `<div>
+                     Ross's Goose
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_416f78a2db9cb2dd0dd4f9b2c34d634f.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_416f78a2db9cb2dd0dd4f9b2c34d634f.setIcon(div_icon_5a99620a8a1fcf7672e385846913bf7f);
+            
+    
+            var marker_494d186d3e3041c97f830a34e280b104 = L.marker(
+                [41.638559, -83.262552],
+                {
+}
+            ).addTo(marker_cluster_a0f1a7284936e7cbbefc48de1cd8802c);
+        
+    
+            var div_icon_4653085a9e0362553d1bb8488ac365c4 = L.divIcon({
+  "html": "\u003cdiv style=\u0027width:14px;height:14px;border-radius:50%;background:#c32a22;border:1.5px solid #222;\u0027\u003e\u003c/div\u003e",
+  "iconSize": [14, 14],
+  "iconAnchor": [7, 7],
+  "className": "empty",
+});
+        
+    
+        var popup_b03ced622afe025269d33226d09917c0 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_37131a8e5bbe482701d5ab3c81eb3062 = $(`<div id="html_37131a8e5bbe482701d5ab3c81eb3062" style="width: 100.0%; height: 100.0%;"><div style='font-size:13px;'><div><b>Ross's Goose</b></div><div><b>Location:</b> Rialto Dr, Curtice US-OH 41.63856, -83.26255</div><div style='margin-top:6px; font-weight:600;'>Checklists:</div><ul style='margin:6px 0 0 16px; padding:0;'><li><a href='https://ebird.org/checklist/S415546900' target='_blank' rel='noopener'>Checklist</a> – 2026-12-06 13:51 (1)</li></ul></div></div>`)[0];
+                popup_b03ced622afe025269d33226d09917c0.setContent(html_37131a8e5bbe482701d5ab3c81eb3062);
+            
+        
+
+        marker_494d186d3e3041c97f830a34e280b104.bindPopup(popup_b03ced622afe025269d33226d09917c0)
+        ;
+
+        
+    
+    
+            marker_494d186d3e3041c97f830a34e280b104.bindTooltip(
+                `<div>
+                     Ross's Goose
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_494d186d3e3041c97f830a34e280b104.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_494d186d3e3041c97f830a34e280b104.setIcon(div_icon_4653085a9e0362553d1bb8488ac365c4);
+            
+    
+            marker_cluster_a0f1a7284936e7cbbefc48de1cd8802c.addTo(feature_group_0aacbdf5c0374b8e84bd8ff2dceedd78);
+        
+    
+            feature_group_0aacbdf5c0374b8e84bd8ff2dceedd78.addTo(map_f112fa67ec6df08155c4577711fc0ee4);
+        
+    
+            var layer_control_e69f1972b4902efba0268d78c91f1fca_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_9f74c6cb50d5609c0ed1405ea871c34b,
+                },
+                overlays :  {
+                    "Ross\u0027s Goose" : feature_group_0aacbdf5c0374b8e84bd8ff2dceedd78,
+                },
+            };
+            let layer_control_e69f1972b4902efba0268d78c91f1fca = L.control.layers(
+                layer_control_e69f1972b4902efba0268d78c91f1fca_layers.base_layers,
+                layer_control_e69f1972b4902efba0268d78c91f1fca_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_f112fa67ec6df08155c4577711fc0ee4);
+
         
 </script>
 </html>
