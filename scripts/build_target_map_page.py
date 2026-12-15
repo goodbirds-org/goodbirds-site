@@ -21,14 +21,54 @@ GA_SNIPPET = """
 </script>
 """
 
-VERSION = "GOODBIRDS_TARGET_SPECIES_V11_LOCATION_CHECKLISTS_2026-10-26"
+VERSION = "GOODBIRDS_TARGET_SPECIES_V12_EAGLE_ICONS_2026-12-15"
 
+# Shared display groups; these also appear in the legend's marker icon key.
 GROUP_LABELS = OrderedDict([
     ("dabbler", "Dabbling ducks"),
     ("diver", "Diving ducks"),
     ("merganser", "Mergansers"),
     ("other", "Other waterbirds"),
 ])
+
+# One-species icons. Each legend row already shows its icon, so these are
+# left out of the group key.
+SPECIES_ICON_LABELS = OrderedDict([
+    ("bald_eagle", "Bald Eagle"),
+    ("golden_eagle", "Golden Eagle"),
+])
+
+ICON_LABELS = OrderedDict(list(GROUP_LABELS.items()) + list(SPECIES_ICON_LABELS.items()))
+
+EAGLE_ICONS = {
+    # Perched, side-on: dark body, white head and tail, yellow hooked bill.
+    "bald_eagle": (
+        '<path d="M7 29 H27" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+        '<path d="M4 25 L9 20 L11 26 L6 29Z" fill="#ffffff"/>'
+        '<path d="M9 21 Q8 13 15 10.5 L21 11 Q25 17 20.5 23.5 Q15 27.5 9 24.5Z" fill="{color}"/>'
+        '<path d="M12 15 Q15 21 20 22" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1"/>'
+        '<circle cx="20.5" cy="8" r="5.2" fill="#ffffff"/>'
+        '<path d="M24.8 6.4 L30.5 8.2 Q30 11.4 27.2 10.8 L25 10.2Z" fill="#f5b800"/>'
+        '<circle cx="22.2" cy="7" r="1" fill="#111827" stroke="none"/>'
+        '<path d="M14 25 V28.5 M18 24.5 V28.5" stroke="#f5b800" stroke-width="1.6" fill="none"/>'
+    ),
+    # Soaring, wings spread with fingered tips and a golden nape.
+    "golden_eagle": (
+        '<path d="M1.5 15 L4 12.5 L5 14 L7 11.5 L8 13 Q11 10.5 14 12.5 L16 11.5 L18 12.5 '
+        'Q21 10.5 24 13 L25 11.5 L27 14 L28 12.5 L30.5 15 Q26 16.5 23.5 19.5 L19.5 18 '
+        'L18 22.5 L19.5 26 H12.5 L14 22.5 L12.5 18 L8.5 19.5 Q6 16.5 1.5 15Z" fill="#5a3a1c"/>'
+        '<path d="M5 15.5 Q9 13.5 12.5 15 M19.5 15 Q23 13.5 27 15.5" fill="none" '
+        'stroke="{color}" stroke-width="1.3"/>'
+        '<circle cx="15.6" cy="10" r="4" fill="{color}"/>'
+        '<path d="M19 8.8 L20.4 8.9 L23.2 10.3 Q22.6 12.6 20.4 11.9 L19.2 11.6Z" fill="#374151"/>'
+        '<path d="M19 8.8 L20.4 8.9 L20.4 11.9 L19.2 11.6Z" fill="#f5b800" stroke="none"/>'
+        '<circle cx="17.3" cy="9.2" r=".9" fill="#111827" stroke="none"/>'
+    ),
+}
+
+
+def has_icon(group):
+    return group in ICON_LABELS
 
 
 def esc(s):
@@ -124,6 +164,12 @@ def make_popup(observations, species):
 
 def icon_html(color, group=None, size=24):
     color = esc(color or "#666666")
+    if group in EAGLE_ICONS:
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
+                f'viewBox="0 0 32 32" role="img" aria-label="{SPECIES_ICON_LABELS[group]}" '
+                f'style="overflow:visible;filter:drop-shadow(0 1px 1px white) drop-shadow(0 1px 2px rgba(0,0,0,.35))">'
+                f'<g stroke="#111827" stroke-width="1.1" stroke-linejoin="round">'
+                f'{EAGLE_ICONS[group].replace("{color}", color)}</g></svg>')
     if group in GROUP_LABELS:
         # Shared duck silhouette, with waves, a dive arrow or a long bill.
         body = '<path d="M3 13 Q8 10 12 12 L14 8 Q14 4 18 4 Q22 4 22 8 L25 9 L21 11 Q22 19 13 20 Q5 21 3 13Z"/>'
@@ -216,7 +262,7 @@ def build_legend(title, updated, back_days, species_rows, total_locations, layer
         color = esc(row["color"])
         bird_count = int(row["bird_count"])
         sighting_count = int(row["sighting_count"])
-        swatch = (icon_html(row["color"], row.get("group"), size=18) if row.get("group") in GROUP_LABELS
+        swatch = (icon_html(row["color"], row.get("group"), size=18) if has_icon(row.get("group"))
                   else f'<span class="gb-swatch" style="background:{color}"></span>')
         rows_html.append(f"""
           <label class="gb-species-row" data-species="{code}">
@@ -377,9 +423,10 @@ def main():
                 tooltip=obs.get("displayName") or obs.get("comName") or sp.get("name"),
                 popup=make_popup(location_observations[location], species),
                 icon=folium.DivIcon(
-                    html=icon_html(obs.get("markerColor") or sp.get("color") or "#666666", sp.get("group")),
-                    icon_size=(24, 24) if sp.get("group") in GROUP_LABELS else (14, 14),
-                    icon_anchor=(12, 12) if sp.get("group") in GROUP_LABELS else (7, 7),
+                    html=icon_html(obs.get("markerColor") or sp.get("color") or "#666666", sp.get("group"),
+                              size=28 if sp.get("group") in EAGLE_ICONS else 24),
+                    icon_size=(28, 28) if sp.get("group") in EAGLE_ICONS else (24, 24) if has_icon(sp.get("group")) else (14, 14),
+                    icon_anchor=(14, 14) if sp.get("group") in EAGLE_ICONS else (12, 12) if has_icon(sp.get("group")) else (7, 7),
                 ),
             ).add_to(layer)
         species_locations[str(sp.get("code") or sp.get("name"))] = sorted(species_locations_for_row)

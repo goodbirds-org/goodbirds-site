@@ -21,7 +21,8 @@ Read `README.md` and `enhancements.txt` before work. Use this checkout at
   JSON under `docs/` can be overwritten by scheduled workflows.
 - Keep `/estero/` (city notable birds) separate from `/targets/estero/`.
   Targets currently include `estero`, `noord-aruba`, and
-  `north-cambridge-weird-ducks` (20 waterbird species; 10 km radius; 1/5/10 km rings).
+  `north-cambridge-weird-ducks` (20 waterbird species; 10 km radius; 1/5/10 km rings),
+  and `cambridge-eagles` (Bald and Golden Eagle; same center; 15 km radius; 5/10/15 km rings).
 - Preserve stable city redirects and `docs/CNAME` (`goodbirds.org`).
 
 ## Local work on Windows
@@ -51,7 +52,7 @@ Read `README.md` and `enhancements.txt` before work. Use this checkout at
   location, grouped by species. A shared checklist may appear under each species.
   Do not truncate to one checklist or promise a complete eBird location history.
 - Optional species `group` values (`dabbler`, `diver`, `merganser`, `other`) select
-  icons. Existing targets retain their circle icons. `RING_KMS` and `MAP_NOTE`
+  icons; `bald_eagle` and `golden_eagle` are single-species icons. Existing targets retain their circle icons. `RING_KMS` and `MAP_NOTE`
   pass explicit rings and explanatory text from the target workflow into data.
 - Target updates run at 09:30 and 18:30 UTC, with a two-day lookback for the
   Weird Ducks map. Failed species requests must not overwrite prior observations.

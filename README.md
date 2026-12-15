@@ -61,7 +61,7 @@ URL pattern:
 - <https://goodbirds.org/targets/>
 - <https://goodbirds.org/targets/estero/>
 
-File structure (also includes `noord-aruba/` and `north-cambridge-weird-ducks/`):
+File structure (also includes `noord-aruba/`, `north-cambridge-weird-ducks/` and `cambridge-eagles/`):
 
 ```text
 docs/
@@ -85,6 +85,12 @@ The lookback is two days; updates share the target workflow's 09:30 and 18:30 UT
 schedule (5:30 AM/2:30 PM EDT; 4:30 AM/1:30 PM EST). Scheduled starts may be delayed.
 
 *Not all ducks: a selection of waterbirds found on inland waters in fall and winter.*
+
+The **Eagles of Cambridge and vicinity** map is at
+<https://goodbirds.org/targets/cambridge-eagles/>. It tracks Bald Eagle (`baleag`)
+and Golden Eagle (`goleag`) with the Weird Ducks center, a 15 km radius, 5/10/15 km rings,
+starting zoom 10, two-day lookback and the same 09:30/18:30 UTC schedule. Each eagle
+has its own icon (`group` values `bald_eagle` and `golden_eagle`).
 Species colors are paired with icons for dabblers, divers, mergansers and other
 waterbirds. These are display groups rather than strict taxonomic families.
 Codes were checked against the [official eBird taxonomy API](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json)

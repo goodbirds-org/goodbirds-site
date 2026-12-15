@@ -12,16 +12,16 @@ from unittest.mock import Mock, patch
 import requests
 import yaml
 
-from scripts.build_target_map_page import make_popup, unique_sightings
+from scripts.build_target_map_page import icon_html, make_popup, unique_sightings
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def target_config():
+def target_config(slug="north-cambridge-weird-ducks"):
     workflow = yaml.safe_load((ROOT / ".github/workflows/build-target-species.yml").read_text(encoding="utf-8"))
     return next(t for t in workflow["jobs"]["build-targets"]["strategy"]["matrix"]["target"]
-                if t["slug"] == "north-cambridge-weird-ducks")
+                if t["slug"] == slug)
 
 
 class TargetMapTests(unittest.TestCase):
@@ -43,6 +43,30 @@ class TargetMapTests(unittest.TestCase):
         workflow = yaml.safe_load((ROOT / ".github/workflows/build-target-species.yml").read_text(encoding="utf-8"))
         # PyYAML's YAML 1.1 parser treats GitHub's `on` key as True.
         self.assertEqual(workflow[True]["schedule"], [{"cron": "30 9 * * *"}, {"cron": "30 18 * * *"}])
+
+    def test_cambridge_eagles_uses_weird_ducks_center_with_15_km_radius_and_eagle_icons(self):
+        eagles = target_config("cambridge-eagles")
+        ducks = target_config()
+        self.assertEqual(eagles["title"], "Eagles of Cambridge and vicinity")
+        for key in ["center_lat", "center_lng", "back_days"]:
+            self.assertEqual(eagles[key], ducks[key])
+        self.assertEqual(eagles["dist_km"], "15")
+        self.assertEqual(eagles["ring_kms"], "5,10,15")
+        self.assertEqual(eagles["ring_kms"].split(",")[-1], eagles["dist_km"])
+        self.assertEqual(eagles["zoom"], "10")
+        self.assertEqual(eagles["output_dir"], "docs/targets/cambridge-eagles/data")
+        self.assertEqual(eagles["page_out"], "docs/targets/cambridge-eagles/index.html")
+        species = json.loads(eagles["species_json"])
+        taxonomy = {r["SPECIES_CODE"]: r["COMMON_NAME"] for r in csv.DictReader(
+            io.StringIO((ROOT / "scripts/data/eBird_taxonomy_v2026.csv").read_text(encoding="utf-8-sig")))}
+        self.assertEqual([(sp["code"], sp["name"]) for sp in species],
+                         [("baleag", "Bald Eagle"), ("goleag", "Golden Eagle")])
+        for sp in species:
+            self.assertEqual(taxonomy[sp["code"]], sp["name"])
+            icon = icon_html(sp["color"], sp["group"])
+            self.assertIn(f'aria-label="{sp["name"]}"', icon)
+            self.assertIn(sp["color"], icon)
+        self.assertNotEqual(icon_html("#000", "bald_eagle"), icon_html("#000", "golden_eagle"))
 
     def test_popup_retains_every_checklist_per_species_and_escapes_text(self):
         species = [{"code": "buffle", "name": "Bufflehead"}, {"code": "hoomer", "name": "Hooded Merganser"}]
